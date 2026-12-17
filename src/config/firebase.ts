@@ -3,10 +3,13 @@ import path from 'path';
 import admin, { ServiceAccount } from 'firebase-admin';
 import { Firestore } from 'firebase-admin/firestore';
 import env from './env';
+import { HttpError } from '../utils/error';
 
 export const COLLECTIONS = Object.freeze({
+  CHATS: 'chats',
   MESSAGES: 'messages',
-  READ_RECEIPTS: 'read_receipts',
+  READ_RECEIPTS: 'readReceipts',
+  LAST_SEEN: 'lastSeen',
 });
 
 let firestoreInstance: Firestore | null = null;
@@ -72,6 +75,17 @@ export const getFirestore = (): Firestore | null => {
 
   firestoreInstance = admin.firestore();
   return firestoreInstance;
+};
+
+/**
+ * Return the Firestore instance or throw a 503 HttpError if unconfigured.
+ */
+export const requireFirestore = (): Firestore => {
+  const firestore = getFirestore();
+  if (!firestore) {
+    throw new HttpError(503, 'Firebase Firestore is not configured');
+  }
+  return firestore;
 };
 
 /**

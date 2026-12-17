@@ -1,6 +1,7 @@
 import { Server } from 'http';
 import env from './config/env';
 import { pool, testConnection } from './config/db';
+import { initDatabaseSchema } from './config/schema';
 import { testFirestoreConnection } from './config/firebase';
 import { getErrorMessage } from './utils/error';
 import app from './app';
@@ -10,10 +11,11 @@ let server: Server | undefined;
 const startServer = async (): Promise<void> => {
   try {
     await testConnection();
-    console.log('Connected to PostgreSQL');
+    await initDatabaseSchema();
+    console.log('Connected to PostgreSQL and verified schema');
   } catch (err) {
     console.warn(
-      'PostgreSQL connection check failed on startup:',
+      'PostgreSQL connection/schema check failed on startup:',
       getErrorMessage(err, 'Unable to connect to PostgreSQL')
     );
   }

@@ -1,10 +1,9 @@
 # user_chat
 
-Express.js + PostgreSQL + Firebase Firestore starter project written in **TypeScript**.
+Chat backend built with **Express.js**, **TypeScript**, **PostgreSQL**, and **Firebase Firestore**.
 
-- **Express.js** — HTTP server & REST API
-- **PostgreSQL (`pg`)** — Relational database
-- **Firebase Firestore (`firebase-admin`)** — Messages and read receipts (`messages`, `read_receipts`)
+- **PostgreSQL (`pg`)** — Stores `users`, `chats`, and `chat_members` ([sql/schema.sql](sql/schema.sql))
+- **Firebase Firestore (`firebase-admin`)** — Stores `messages`, `readReceipts`, and `lastSeen` under `chats/{chatId}`
 
 ## Prerequisites
 
@@ -19,7 +18,7 @@ Express.js + PostgreSQL + Firebase Firestore starter project written in **TypeSc
    npm install
    ```
 
-2. Configure environment variables in `.env` (see `.env.example`):
+2. Configure `.env` (see `.env.example`):
    ```env
    NODE_ENV=development
    PORT=3000
@@ -32,30 +31,24 @@ Express.js + PostgreSQL + Firebase Firestore starter project written in **TypeSc
    FIREBASE_PRIVATE_KEY=
    ```
 
-3. Create the PostgreSQL database (if it doesn't exist yet):
+3. Create the PostgreSQL database (`sql/schema.sql` is applied automatically on startup when PostgreSQL is reachable):
    ```sql
    CREATE DATABASE user_chat;
    ```
 
 4. Scripts:
-   - Development (TypeScript watch mode via `tsx`):
-     ```bash
-     npm run dev
-     ```
-   - Typecheck:
-     ```bash
-     npm run typecheck
-     ```
-   - Build (`dist/`):
-     ```bash
-     npm run build
-     ```
-   - Production (runs compiled `dist/server.js`):
-     ```bash
-     npm start
-     ```
+   - Development: `npm run dev`
+   - Typecheck: `npm run typecheck`
+   - Build: `npm run build`
+   - Production: `npm start`
+   - Tests: `npm test`
 
-## Endpoints
+## API Endpoints
 
-- `GET /` — API status
-- `GET /api/health` — Server, PostgreSQL, and Firebase Firestore connection health check
+- `GET /api/health` — PostgreSQL and Firestore health check
+- `POST /chat/create` — Create or get a 1:1 chat (`{ userAId, userBId }`) -> `{ chatId, created, memberIds }`
+- `POST /chat/:chatId/message/send` — Send a message (`{ senderId, text }`) -> `{ message }`
+- `GET /chat/:chatId/messages?limit=50` — Get messages ordered by timestamp (`{ chatId, messages }`)
+- `POST /chat/:chatId/message/:messageId/read` — Mark a message read (`{ userId }`) -> `{ chatId, messageId, userId, readAt }`
+- `POST /chat/:chatId/lastseen` — Update last seen message per user (`{ userId, messageId }`) -> `{ chatId, userId, messageId, updatedAt }`
+- `GET /user/:userId/chats` — List user chats with member IDs from PostgreSQL (`{ userId, chats }`)
