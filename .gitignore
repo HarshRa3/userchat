@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.local
+dist/
+coverage/
+*.log
+.DS_Store
+*-firebase-adminsdk-*.json
+firebase-service-account.json
